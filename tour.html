@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DESIGN VIEW — Real-Time 360° City Architecture &amp; Full Walkable Corona 3D Tour</title><link rel="icon" href="assets/tower-masterpiece.jpg">
+  <meta name="description" content="Walk freely through Corona-grade 3D architecture before it is built. Full Miami city & ocean WebGL orbit, plus walkable interior tour with interactive faucets, fridge, double ovens, cabinets, and lighting." />
+  <meta name="author" content="Design View Studio" />
+
+
+  
+
+
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <script src="js/vendor/lucide.min.js"></script>
+  
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./js/vendor/three/build/three.module.js",
+        "three/addons/": "./js/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+<style>#fhc-price,#fhc-status,#btn-open-roi,#btn-download-brochure,#btn-open-config,#btn-load-drone-vid,.unit-filter-btn[data-filter="AVAILABLE"]{display:none!important} .top-bar .brand-mark{min-width:0} @media(max-width:700px){.top-bar .brand-mark>div{display:none}.top-bar{gap:4px}} </style></head>
+<body>
+
+  <a href="index.html" style="position:fixed;bottom:12px;left:12px;z-index:999999;background:#171512;color:white;padding:12px;border-radius:20px" id="loading-back">← Exit tour</a>
+  <div id="preloader" aria-hidden="true">
+    <div class="mono" style="font-size:10px;letter-spacing:0.28em;color:#f1d6ac;">DESIGN VIEW • CORONA PBR &amp; WEBGL2 ENGINE</div>
+    <div class="serif" style="font-size:clamp(1.8rem,3.4vw,2.8rem);font-weight:400;color:#F5F1EA;">Entering the penthouse</div>
+    <div class="preloader-line-track">
+      <div id="preloader-fill" class="preloader-line-fill"></div>
+    </div>
+    <div id="preloader-elev" class="mono" style="font-size:10px;letter-spacing:0.2em;color:#efc89e;">+000M / +173M</div>
+  </div>
+
+  <!-- Magnetic Architectural Cursor -->
+  <div id="arch-cursor" aria-hidden="true"></div>
+
+  <!-- Floating Magnetic Preview for @webloved Kinetic Rows -->
+  <div id="kinetic-preview-float" aria-hidden="true">
+    <img id="kinetic-preview-img" src="assets/corona-kitchen-open.jpg" alt="Spatial Preview" />
+  </div>
+
+  <!-- Studio Toast (Positioned cleanly below top bar) -->
+  <div id="toast" style="position:fixed;top:68px;right:26px;z-index:300;opacity:0;transform:translateY(8px);pointer-events:none;transition:all 0.28s ease;">
+    <div class="studio-glass" style="padding:10px 16px;border-radius:2px;display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;">
+      <span style="width:6px;height:6px;border-radius:50%;background:#efc89e;box-shadow:0 0 10px #efc89e;"></span>
+      <span id="toast-text">Ready</span>
+    </div>
+  </div>
+
+  <!-- Restore HUD Button (Clean TikTok Recording Mode) -->
+  <button id="restore-hud-btn" type="button" class="hud-btn active" title="Show Studio HUD (H)">Show HUD</button>
+
+  <!-- Hidden Custom Drone Video Input -->
+  <input id="custom-video-input" type="file" accept="video/mp4,video/webm" style="display:none;" />
+
+  <!-- =========================================================================
+       100VH TRI-ENGINE SPATIAL VIEWPORT:
+       1) 360° THREE.JS TOWER + FULL MIAMI CITY SKYLINE + UNREALBLOOM
+       2) FULL FIRST-PERSON 3D WALKABLE CORONA-PBR PENTHOUSE (APPLIANCES & WATER)
+       3) CORONA 8K CINEMA REFERENCE & GPU SOBEL CAD OVERLAY
+       ========================================================================= -->
+  <main id="viewport-shell">
+    <video id="custom-video-layer" autoplay loop muted playsinline></video>
+
+    <!-- Engine 1: True 360° Three.js Parametric Tower & Full 3D Miami Metropolis -->
+    <div id="webgl-tower-container" data-cursor="ORBIT"></div>
+    <div id="tower-callouts-layer" class="hud-chrome" style="position:absolute;inset:0;z-index:24;pointer-events:none;"></div>
+
+    <!-- Engine 2: Full First-Person 3D Walkable Multi-Room Corona-PBR Interior -->
+    <div id="interior-3d-container"></div>
+
+    <!-- Engine 3: Render preview Still & GPU Sobel CAD Split Overlay -->
+    <div id="interior-canvas-wrap">
+      <canvas id="interior-webgl-canvas"></canvas>
+      <canvas id="interior-vfx-canvas"></canvas>
+    </div>
+
+    <div class="film-grain" style="position:absolute;inset:0;z-index:12;"></div>
+
+    <!-- Top Studio Header -->
+    <header class="top-bar hud-chrome">
+      <a href="index.html" class="brand-mark">
+        <svg class="brand-d" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="37" height="37" rx="4" stroke="#f1d6ac" stroke-opacity="0.75" stroke-width="1.2"/>
+          <path d="M12 10H20.5C26.5 10 30 14 30 20C30 26 26.5 30 20.5 30H12V10Z" stroke="#f1d6ac" stroke-width="2"/>
+          <path d="M16 15H20C23.2 15 25 17 25 20C25 23 23.2 25 20 25H16V15Z" fill="#f1d6ac" fill-opacity="0.22"/>
+        </svg>
+        <div>
+          <div id="brand-title-el" style="font-size:12px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;">Design View</div>
+          <div class="mono" style="font-size:9px;letter-spacing:0.18em;color:rgba(245,241,234,0.54);">← BACK TO STUDIO</div>
+        </div>
+      </a>
+
+      <!-- Center Telemetry -->
+      <div class="desktop-only mono studio-glass" style="padding:7px 14px;border-radius:2px;font-size:10px;letter-spacing:0.12em;color:rgba(245,241,234,0.82);display:flex;align-items:center;gap:12px;">
+        <span id="telemetry-location">MIAMI METROPOLIS • 40 FLOORS</span>
+        <span style="opacity:0.3;">|</span>
+        <span id="telemetry-room" style="color:#efc89e;">3D CITY &amp; TOWER ORBIT • 031°</span>
+        <span style="opacity:0.3;">|</span>
+        <span id="telemetry-fps">60 FPS</span>
+      </div>
+
+      <!-- Right Studio Pro Actions -->
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button id="btn-autotour" type="button" class="hud-btn" title="Launch Guided Cinematic Director Auto-Tour">
+          <i data-lucide="play" style="width:12px;height:12px;color:#efc89e;"></i>
+          <span class="desktop-only">Auto-Tour</span>
+        </button>
+        <button id="btn-clean-hud" type="button" class="hud-btn" title="Clean Presentation Mode for TikTok Recording (H)">
+          <i data-lucide="eye-off" style="width:12px;height:12px;"></i>
+          <span class="desktop-only">Clean</span>
+        </button>
+        <button id="btn-open-config" type="button" class="desktop-only hud-btn" title="White-Label Client Config JSON">
+          <i data-lucide="sliders-horizontal" style="width:12px;height:12px;"></i>
+        </button>
+        <a href="index.html#pricing" class="hud-btn active" style="text-decoration:none;">Get a quote ↗</a>
+      </div>
+    </header>
+
+    <!-- 3D ARCHITECTURE MASSING & FULL CITY CAMERA WAYPOINT BAR (EXTERIOR MODE) -->
+    <div id="arch-mode-bar" class="hud-chrome">
+      <button type="button" class="arch-mode-btn hud-btn active" data-archmode="redesigned" title="Corona PBR Tower + Full 3D Miami City Skyline">
+        <i data-lucide="sparkles" style="width:11px;height:11px;"></i>
+        <span>3D City &amp; Tower</span>
+      </button>
+      <button type="button" class="arch-mode-btn hud-btn" data-archmode="xray" title="Structural Shear Core, Columns & Diagrid X-Ray">
+        <i data-lucide="cpu" style="width:11px;height:11px;"></i>
+        <span>Structural X-Ray</span>
+      </button>
+      <button type="button" class="arch-mode-btn hud-btn" data-archmode="original" title="Compare Pre-Critique Pancake Massing">
+        <i data-lucide="history" style="width:11px;height:11px;"></i>
+        <span>Before Critique</span>
+      </button>
+
+      <span class="desktop-only" style="width:1px;height:16px;background:rgba(255,255,255,0.16);margin:0 4px;"></span>
+
+      <button type="button" class="waypoint-btn hud-btn cyan-active" data-wp="cityview" title="Sweeping Full Miami Beach, Marina, Bridges & Downtown Skyline View">
+        <i data-lucide="building" style="width:11px;height:11px;"></i>
+        <span>Full City View</span>
+      </button>
+      <button type="button" class="waypoint-btn hud-btn desktop-only" data-wp="podium">Infinity Podium</button>
+      <button type="button" class="waypoint-btn hud-btn desktop-only" data-wp="loggia">FL 18 Sky Loggia</button>
+      <button type="button" class="waypoint-btn hud-btn desktop-only" data-wp="crown">Oculus Crown</button>
+    </div>
+
+    <!-- DYNAMIC FLOATING 3D FLOOR INSPECTOR CARD (Raycast across Floors 01 to 40) -->
+    <div id="floor-hover-card" class="hud-chrome" aria-hidden="true">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <span id="fhc-num" class="mono" style="font-size:12px;font-weight:600;color:#efc89e;letter-spacing:0.12em;">FLOOR 40 / 40</span>
+        <span id="fhc-status" class="mono" style="font-size:8.5px;padding:2px 6px;border-radius:2px;background:rgba(245,158,11,0.18);color:#FDE68A;letter-spacing:0.12em;">SIGNATURE</span>
+      </div>
+      <div id="fhc-title" class="serif" style="font-size:21px;font-weight:500;line-height:1.1;color:#F7F4EE;">Oculus Crown Sky Penthouse</div>
+      <div id="fhc-meta" class="mono" style="font-size:9.5px;color:rgba(245,241,234,0.72);margin-top:5px;letter-spacing:0.06em;">444 SQM • 4 BED • +173M ELEV</div>
+      <div id="fhc-price" class="mono" style="font-size:10px;color:#34D399;margin-top:4px;">EST. $8,090,000 • 8.6% YIELD</div>
+      <div style="margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center;">
+        <span id="fhc-feature" style="font-size:10.5px;color:#7DD3FC;">Full Walkable 3D Tour + Appliances</span>
+        <span class="mono" style="font-size:9px;color:#efc89e;">WALK INSIDE →</span>
+      </div>
+    </div>
+
+    <!-- LEGACY / 8K OVERLAY HOTSPOTS -->
+    <div id="hotspots-layer" class="hud-chrome" style="position:absolute;inset:0;z-index:28;pointer-events:none;display:none;"></div>
+
+    <!-- RIGHT 40-FLOOR ARCHITECTURAL SELECTOR & ATMOSPHERE RAIL (EXTERIOR MODE) -->
+    <aside id="floor-rail" class="floor-rail hud-chrome">
+      <div class="floor-scrubber-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="mono" style="font-size:9px;letter-spacing:0.18em;color:rgba(245,241,234,0.58);">DEMO FLOORS</span>
+          <span id="rail-floor-readout" class="mono" style="font-size:11px;font-weight:600;color:#efc89e;">FL 40 / 40</span>
+        </div>
+        <input id="rail-floor-slider" class="floor-range" type="range" min="1" max="40" value="40" aria-label="Select Tower Floor 1 to 40" />
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--ink-muted);">
+          <span id="rail-floor-type">Oculus Crown Penthouse</span>
+          <button id="rail-enter-btn" type="button" class="mono" style="background:none;border:none;color:#efc89e;font-size:9.5px;letter-spacing:0.12em;cursor:pointer;">WALK IN →</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="unit-filter-btn hud-btn active" data-filter="ALL" style="flex:1;justify-content:center;padding:5px 4px;font-size:9px;">All 40</button>
+        <button type="button" class="unit-filter-btn hud-btn" data-filter="AVAILABLE" style="flex:1;justify-content:center;padding:5px 4px;font-size:9px;">Available</button>
+        <button type="button" class="unit-filter-btn hud-btn" data-filter="SIGNATURE" style="flex:1;justify-content:center;padding:5px 4px;font-size:9px;">Signature</button>
+      </div>
+
+      <button type="button" class="floor-row selected" data-fl="40" data-target="reception">
+        <div><div class="fl-code mono" style="font-size:9.5px;font-weight:600;">FL 37–40 • WALKABLE CROWN</div><div style="font-size:9px;color:var(--ink-muted);">Full 5-Room 3D Penthouse</div></div>
+        <i data-lucide="arrow-up-right" style="width:12px;height:12px;color:var(--amber);"></i>
+      </button>
+      <button type="button" class="floor-row" data-fl="28" data-target="kitchen">
+        <div><div class="fl-code mono" style="font-size:9.5px;font-weight:600;">FL 20–30 • CHEF KITCHEN</div><div style="font-size:9px;color:var(--ink-muted);">Walk-By Fridge, Ovens &amp; Faucet</div></div>
+        <i data-lucide="arrow-up-right" style="width:12px;height:12px;color:#f1d6ac;"></i>
+      </button>
+      <button type="button" class="floor-row" data-fl="33" data-target="cinema">
+        <div><div class="fl-code mono" style="font-size:9.5px;font-weight:600;">FL 31–36 • TWILIGHT CINEMA</div><div style="font-size:9px;color:var(--ink-muted);">4K Wall &amp; Full City Skyline</div></div>
+        <i data-lucide="arrow-up-right" style="width:12px;height:12px;color:var(--ink-muted);"></i>
+      </button>
+      <button type="button" class="floor-row" data-fl="18" data-target="terrace">
+        <div><div class="fl-code mono" style="font-size:9.5px;font-weight:600;">FL 18–19 • SKY LOGGIA</div><div style="font-size:9px;color:var(--ink-muted);">Walkable Ocean &amp; City Deck</div></div>
+        <i data-lucide="arrow-up-right" style="width:12px;height:12px;color:#34D399;"></i>
+      </button>
+      <button type="button" class="floor-row" data-fl="14" data-target="spa">
+        <div><div class="fl-code mono" style="font-size:9.5px;font-weight:600;">FL 03–17 • MONOLITHIC SPA</div><div style="font-size:9px;color:var(--ink-muted);">Dual Faucets &amp; Rain Shower</div></div>
+        <i data-lucide="arrow-up-right" style="width:12px;height:12px;color:#f1d6ac;"></i>
+      </button>
+
+      <!-- Weather & Time-of-Day Shader Controls -->
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="weather-btn hud-btn active" data-w="clear" style="flex:1;justify-content:center;padding:5px 4px;font-size:9px;">Clear</button>
+        <button type="button" class="weather-btn hud-btn" data-w="clouds" style="flex:1;justify-content:center;padding:5px 4px;font-size:9px;">Clouds</button>
+        <button type="button" class="weather-btn hud-btn" data-w="rain" style="flex:1;justify-content:center;padding:5px 4px;font-size:9px;">Rain</button>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="ext-time-btn hud-btn" data-t="0.20" style="flex:1;justify-content:center;padding:5px 4px;font-size:9px;">Day</button>
+        <button type="button" class="ext-time-btn hud-btn active" data-t="0.72" style="flex:1;justify-content:center;padding:5px 4px;font-size:9px;">Sunset</button>
+        <button type="button" class="ext-time-btn hud-btn" data-t="0.95" style="flex:1;justify-content:center;padding:5px 4px;font-size:9px;">Night</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+        <button id="btn-open-compare" type="button" class="hud-btn" style="justify-content:center;padding:6px 4px;font-size:9px;">Compare FL</button>
+        <button id="btn-open-roi" type="button" class="hud-btn" style="justify-content:center;padding:6px 4px;font-size:9px;">ROI &amp; Plan</button>
+        <button id="btn-download-brochure" type="button" class="hud-btn" style="justify-content:center;padding:6px 4px;font-size:9px;">Dossier</button>
+        <button id="btn-load-drone-vid" type="button" class="hud-btn" style="justify-content:center;padding:6px 4px;font-size:9px;">Drone MP4</button>
+      </div>
+    </aside>
+
+    <!-- BOTTOM-CENTER TRUE 360° WEBGL ORBIT COMPASS DOCK -->
+    <div id="orbit-dock" class="studio-glass hud-chrome">
+      <button id="orbit-prev" type="button" class="hud-btn" style="padding:6px 9px;" title="Orbit Counter-Clockwise">◀</button>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="orbit-cam-readout" class="mono" style="font-size:9px;letter-spacing:0.14em;color:#efc89e;">3D CITY ORBIT</span>
+          <span id="orbit-deg-readout" class="mono" style="font-size:10px;font-weight:600;color:#f1d6ac;">031° NE</span>
+        </div>
+        <input id="orbit-slider" type="range" min="0" max="360" step="0.5" value="31" aria-label="360 Degree Real-Time 3D Building & City Orbit" />
+      </div>
+      <button id="orbit-next" type="button" class="hud-btn" style="padding:6px 9px;" title="Orbit Clockwise">▶</button>
+      <button id="orbit-auto" type="button" class="hud-btn active" style="padding:6px 10px;font-size:9.5px;" title="Toggle Smooth 360° Drone Auto-Orbit">Auto</button>
+    </div>
+
+    <!-- EXTERIOR EDITORIAL HERO OVERLAY -->
+    <div id="exterior-editorial" class="hud-chrome" style="position:absolute;left:0;bottom:0;right:0;padding:88px 28px 24px;background:linear-gradient(180deg,rgba(4,6,10,0) 0%,rgba(4,6,10,0.46) 58%,rgba(4,6,10,0.88) 100%);z-index:26;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;pointer-events:none;transition:opacity 0.45s ease;">
+      <div style="max-width:485px;pointer-events:auto;">
+        <div class="mono" style="font-size:9.5px;letter-spacing:0.2em;color:#efc89e;text-transform:uppercase;margin-bottom:8px;">
+          CORONA PBR + FULL 3D MIAMI METROPOLIS • CLICK ANY FLOOR TO WALK INSIDE
+        </div>
+        <h1 id="hero-headline" class="serif" style="font-size:clamp(1.95rem,3.8vw,3.4rem);font-weight:400;line-height:0.98;letter-spacing:-0.01em;color:#F7F4EE;text-shadow:0 8px 32px rgba(0,0,0,0.72);">
+          Walk Through Every Detail<br /><span style="font-style:italic;color:#E8D8BE;">Before the First Brick Is Laid.</span>
+        </h1>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:15px;">
+          <button id="btn-step-inside" type="button" class="hud-btn active" style="padding:10px 18px;font-size:10.5px;">
+            <span>Walk Inside 3D Tour</span>
+            <i data-lucide="footprints" style="width:13px;height:13px;"></i>
+          </button>
+          <button id="btn-jump-spa" type="button" class="hud-btn" style="padding:10px 15px;font-size:10.5px;">
+            <i data-lucide="utensils" style="width:13px;height:13px;color:#f1d6ac;"></i>
+            <span>Interactive Kitchen (Fridge / Oven / Faucet)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN-ROOM GPU SOBEL CAD VS CORONA 8K SLIDER BAR -->
+    <div id="room-shell-bar" class="studio-glass hud-chrome">
+      <span class="mono" style="font-size:9.5px;color:#f1d6ac;">GPU CAD BLUEPRINT</span>
+      <input id="room-shell-slider" type="range" min="0" max="100" value="50" style="width:148px;accent-color:#f1d6ac;" />
+      <span class="mono" style="font-size:9.5px;color:#efc89e;">RENDER PREVIEW</span>
+    </div>
+
+    <!-- =======================================================================
+         FULL WALKABLE 3D CORONA-PBR INTERIOR STUDIO HUD
+         ======================================================================= -->
+    <div id="interior-hud" class="hud-chrome" style="position:absolute;inset:0;z-index:32;pointer-events:none;opacity:0;transition:opacity 0.45s ease;display:none;">
+
+      <!-- Center Subtle Reticle for Walk-By Appliance Targeting -->
+      <div id="walk-reticle"></div>
+
+      <!-- Walk-By Proximity / Hover Appliance Interaction Prompt Pill -->
+      <div id="walk-prompt">
+        <span class="mono" style="padding:4px 8px;background:#efc89e;color:#05070B;font-size:9.5px;font-weight:700;border-radius:2px;letter-spacing:0.1em;">CLICK / [E]</span>
+        <div>
+          <div id="wp-title" style="font-size:12px;font-weight:600;color:#F5F1EA;">Sub-Zero French-Door Refrigerator</div>
+          <div id="wp-action" class="mono" style="font-size:9.5px;color:#FDE68A;letter-spacing:0.06em;">Open Fridge Doors &amp; Interior LEDs</div>
+        </div>
+      </div>
+
+      <!-- TOP-LEFT: 3D EXTERIOR + FLOOR BADGE + ROOM TELEPORT TABS + WALK HINT -->
+      <div style="position:absolute;top:70px;left:26px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;pointer-events:auto;max-width:calc(100vw - 52px);">
+        <button id="btn-back-exterior" type="button" class="hud-btn">
+          <i data-lucide="building-2" style="width:13px;height:13px;color:#f1d6ac;"></i>
+          <span>3D City &amp; Tower</span>
+        </button>
+        <div id="interior-floor-badge" class="mono studio-glass" style="padding:7px 11px;border-radius:2px;font-size:10px;letter-spacing:0.12em;color:#efc89e;">FL 40 • +173M</div>
+        <button type="button" class="room-tab hud-btn active" data-scene="reception">Reception</button>
+        <button type="button" class="room-tab hud-btn" data-scene="kitchen">Chef Kitchen</button>
+        <button type="button" class="room-tab hud-btn" data-scene="terrace">Sky Terrace</button>
+        <button type="button" class="room-tab hud-btn" data-scene="spa">Spa Bath</button>
+        <button type="button" class="room-tab hud-btn" data-scene="cinema">Cinema</button>
+        <span class="desktop-only mono studio-glass" style="padding:6px 10px;font-size:9px;color:#7DD3FC;letter-spacing:0.08em;">
+          WASD / CLICK FLOOR TO WALK • CLICK APPLIANCES OR [E]
+        </span>
+      </div>
+
+      <!-- ON-SCREEN WALK PAD (WASD Touch & Mouse Assisted Walking!) -->
+      <div id="walk-pad" title="Hold to Walk Around the 3D Residence">
+        <div></div>
+        <button type="button" class="walk-key" data-wdir="fwd">W</button>
+        <div></div>
+        <button type="button" class="walk-key" data-wdir="left">A</button>
+        <button type="button" class="walk-key" data-wdir="back">S</button>
+        <button type="button" class="walk-key" data-wdir="right">D</button>
+      </div>
+
+      <!-- 2D INTERACTIVE MINI-FLOORPLAN RADAR (Live Player Position & View Cone!) -->
+      <div id="mini-radar" class="studio-glass">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="mono" style="font-size:8.5px;letter-spacing:0.16em;color:rgba(245,241,234,0.65);">LIVE WALK RADAR</span>
+          <span id="radar-fl-lbl" class="mono" style="font-size:8.5px;color:#efc89e;">FL 40</span>
+        </div>
+        <svg viewBox="0 0 140 94" width="146" height="98" style="display:block;">
+          <rect class="radar-room" data-rscene="terrace" x="4" y="4" width="132" height="20" rx="1"/>
+          <text x="70" y="17" fill="rgba(255,255,255,0.65)" font-size="7" font-family="JetBrains Mono" text-anchor="middle" pointer-events="none">SKY TERRACE</text>
+          <rect class="radar-room active" data-rscene="reception" x="4" y="27" width="64" height="38" rx="1"/>
+          <text x="36" y="49" fill="rgba(255,255,255,0.80)" font-size="6.8" font-family="JetBrains Mono" text-anchor="middle" pointer-events="none">RECEPTION</text>
+          <rect class="radar-room" data-rscene="kitchen" x="71" y="27" width="65" height="38" rx="1"/>
+          <text x="103" y="49" fill="rgba(255,255,255,0.65)" font-size="6.8" font-family="JetBrains Mono" text-anchor="middle" pointer-events="none">CHEF KITCHEN</text>
+          <rect class="radar-room" data-rscene="cinema" x="4" y="68" width="64" height="22" rx="1"/>
+          <text x="36" y="82" fill="rgba(255,255,255,0.65)" font-size="6.8" font-family="JetBrains Mono" text-anchor="middle" pointer-events="none">4K CINEMA</text>
+          <rect class="radar-room" data-rscene="spa" x="71" y="68" width="65" height="22" rx="1"/>
+          <text x="103" y="82" fill="rgba(255,255,255,0.65)" font-size="6.8" font-family="JetBrains Mono" text-anchor="middle" pointer-events="none">SPA SUITE</text>
+          <g id="radar-cam" transform="translate(42, 47)">
+            <path d="M0,0 L-11,-19 A21,21 0 0,1 11,-19 Z" fill="rgba(0,200,255,0.38)"/>
+            <circle cx="0" cy="0" r="3.2" fill="#f1d6ac" stroke="#FFFFFF" stroke-width="1"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- BOTTOM-LEFT: FULL INTERACTIVE APPLIANCE, WATER, CABINET & LIGHTING BAR -->
+      <div class="appliances" style="position:absolute;bottom:18px;left:26px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:auto;max-width:520px;">
+        <button id="ctrl-lights" type="button" class="hud-btn active" title="Toggle Chandelier & Main Ceiling Fixtures">
+          <i data-lucide="lightbulb" style="width:12px;height:12px;"></i><span>Lights</span>
+        </button>
+        <button id="ctrl-led" type="button" class="hud-btn active" title="Toggle Recessed Cove & Under-Cabinet Backsplash LEDs">
+          <i data-lucide="sparkles" style="width:12px;height:12px;"></i><span>Cove LED</span>
+        </button>
+        <button id="ctrl-water" type="button" class="hud-btn" title="Turn On/Off Brass Island & Spa Faucets + Shower">
+          <i data-lucide="droplets" style="width:12px;height:12px;"></i><span>Faucets</span>
+        </button>
+        <button id="ctrl-fridge" type="button" class="hud-btn" title="Open/Close Sub-Zero French-Door Fridge & Cold LEDs">
+          <i data-lucide="refrigerator" style="width:12px;height:12px;"></i><span>Fridge</span>
+        </button>
+        <button id="ctrl-oven" type="button" class="hud-btn" title="Cycle Gaggenau 220°C Wall Oven Cavity Light, Door & Induction Stove">
+          <i data-lucide="CookingPot" style="width:12px;height:12px;"></i><span>Oven &amp; Stove</span>
+        </button>
+        <button id="ctrl-cabinets" type="button" class="hud-btn" title="Open/Close Fluted-Oak Upper Glassware Cabinets, Pantry & Drawers">
+          <i data-lucide="archive" style="width:12px;height:12px;"></i><span>Cabinets</span>
+        </button>
+        <button id="ctrl-curtains" type="button" class="hud-btn" title="Motorized Sheer Linen Drapery">
+          <i data-lucide="columns-2" style="width:12px;height:12px;"></i><span>Curtains</span>
+        </button>
+        <button id="ctrl-balcony" type="button" class="hud-btn" title="Slide Open Balcony Glass Doors to Walk Outside">
+          <i data-lucide="door-open" style="width:12px;height:12px;"></i><span>Glass Door</span>
+        </button>
+        <button id="ctrl-fire" type="button" class="hud-btn active" title="Linear Fireplace / Terrace Fire-Bowl / 4K Cinema">
+          <i data-lucide="flame" style="width:12px;height:12px;"></i><span id="ctrl-fire-label">Fireplace</span>
+        </button>
+      </div>
+
+      <!-- BOTTOM-CENTER: SEMICIRCULAR TIME-OF-DAY ARC DIAL -->
+      <div class="desktop-only" style="position:absolute;bottom:16px;left:55%;transform:translateX(-50%);pointer-events:auto;">
+        <div class="studio-glass" style="padding:5px 12px 7px;border-radius:100px 100px 4px 4px;display:flex;flex-direction:column;align-items:center;">
+          <svg id="time-arc-svg" width="166" height="68" viewBox="0 0 212 86" style="overflow:visible;touch-action:none;">
+            <defs>
+              <linearGradient id="dayArc" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7DD3FC"/>
+                <stop offset="42%" stop-color="#FEF08A"/>
+                <stop offset="72%" stop-color="#efc89e"/>
+                <stop offset="100%" stop-color="#312E81"/>
+              </linearGradient>
+            </defs>
+            <path d="M 18 74 A 88 88 0 0 1 194 74" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 18 74 A 88 88 0 0 1 194 74" fill="none" stroke="url(#dayArc)" stroke-width="3" stroke-linecap="round"/>
+            <text x="14" y="85" fill="rgba(255,255,255,0.48)" font-size="8" font-family="JetBrains Mono" text-anchor="middle" style="cursor:pointer;" data-t="0.06">07:30</text>
+            <text x="72" y="10" fill="rgba(255,255,255,0.48)" font-size="8" font-family="JetBrains Mono" text-anchor="middle" style="cursor:pointer;" data-t="0.38">13:00</text>
+            <text x="150" y="14" fill="#efc89e" font-size="8" font-family="JetBrains Mono" text-anchor="middle" style="cursor:pointer;" data-t="0.72">17:25</text>
+            <text x="198" y="85" fill="rgba(255,255,255,0.48)" font-size="8" font-family="JetBrains Mono" text-anchor="middle" style="cursor:pointer;" data-t="0.96">21:00</text>
+            <circle id="arc-knob" cx="161" cy="24" r="6.5" fill="#efc89e" stroke="#FFFFFF" stroke-width="2" style="cursor:grab;filter:drop-shadow(0 0 8px rgba(245,158,11,0.9));"/>
+            <text id="arc-clock" x="106" y="60" text-anchor="middle" fill="#F5F1EA" font-size="16" font-family="JetBrains Mono" font-weight="500">17:25</text>
+            <text id="arc-phase" x="106" y="75" text-anchor="middle" fill="#efc89e" font-size="8.5" font-family="JetBrains Mono" letter-spacing="1.6">GOLDEN HOUR</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- BOTTOM-RIGHT: CORONA 8K GALLERY / GPU CAD WIPE / MATERIALS / AUDIO / FULLSCREEN -->
+      <div class="view-tools" style="position:absolute;bottom:20px;right:26px;display:flex;align-items:center;gap:5px;pointer-events:auto;">
+        <button id="ctrl-corona8k" type="button" class="hud-btn" title="Compare Live 3D Walkable Room with Static Render preview Master Render">
+          <i data-lucide="camera" style="width:12px;height:12px;color:#efc89e;"></i>
+          <span class="desktop-only">Render preview</span>
+        </button>
+        <button id="ctrl-material" type="button" class="hud-btn" title="Live Corona PBR Material Finish (Travertine / Smoked Walnut / Calacatta)">
+          <i data-lucide="layers" style="width:12px;height:12px;"></i>
+          <span id="material-name" class="desktop-only">Travertine</span>
+        </button>
+        <button id="ctrl-shell" type="button" class="hud-btn" title="GPU Sobel CAD Wireframe vs. Render preview Wipe">
+          <i data-lucide="split-square-horizontal" style="width:12px;height:12px;"></i>
+        </button>
+        <button id="ctrl-measure" type="button" class="hud-btn" title="Laser Tape Measure (in Reference View)">
+          <i data-lucide="ruler" style="width:12px;height:12px;"></i>
+        </button>
+        <button id="ctrl-audio" type="button" class="hud-btn" title="Spatial 3D Stereo Audio">
+          <i data-lucide="volume-2" style="width:12px;height:12px;"></i>
+        </button>
+        <button id="ctrl-share" type="button" class="hud-btn" title="Copy Deep-Link State URL">
+          <i data-lucide="share-2" style="width:12px;height:12px;"></i>
+        </button>
+        <button id="ctrl-fullscreen" type="button" class="hud-btn" title="Fullscreen Viewport">
+          <i data-lucide="maximize-2" style="width:12px;height:12px;"></i>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       MODALS (COMPARE 2 FLOORS, ROI PLAN, WHITE-LABEL JSON CONFIG)
+       ========================================================================= -->
+  <div id="modal-compare" class="studio-modal-bg">
+    <div class="studio-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <div>
+          <div class="mono" style="font-size:9.5px;letter-spacing:0.2em;color:var(--amber);">ARCHITECTURAL COMPARISON</div>
+          <h3 class="serif" style="font-size:28px;font-weight:400;">Compare Any Two Floors</h3>
+        </div>
+        <button type="button" class="modal-close hud-btn" data-close="modal-compare">Close</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="hairline-card" style="padding:16px;">
+          <label class="mono" style="font-size:9.5px;color:var(--ink-muted);">FLOOR A (01–40)</label>
+          <input id="cmp-a-in" type="number" min="1" max="40" value="18" class="arch-input mono" style="margin-bottom:12px;" />
+          <div id="cmp-a-out" style="font-size:12.5px;line-height:1.7;"></div>
+          <button id="cmp-a-go" type="button" class="hud-btn active" style="margin-top:12px;width:100%;justify-content:center;">Walk Floor A →</button>
+        </div>
+        <div class="hairline-card" style="padding:16px;">
+          <label class="mono" style="font-size:9.5px;color:var(--ink-muted);">FLOOR B (01–40)</label>
+          <input id="cmp-b-in" type="number" min="1" max="40" value="40" class="arch-input mono" style="margin-bottom:12px;" />
+          <div id="cmp-b-out" style="font-size:12.5px;line-height:1.7;"></div>
+          <button id="cmp-b-go" type="button" class="hud-btn active" style="margin-top:12px;width:100%;justify-content:center;">Walk Floor B →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-roi" class="studio-modal-bg">
+    <div class="studio-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <div>
+          <div class="mono" style="font-size:9.5px;letter-spacing:0.2em;color:#34D399;">INVESTMENT TELEMETRY</div>
+          <h3 id="roi-title" class="serif" style="font-size:28px;font-weight:400;">Floor 40 — Payment &amp; ROI Plan</h3>
+        </div>
+        <button type="button" class="modal-close hud-btn" data-close="modal-roi">Close</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px;">
+        <div>
+          <label class="mono" style="font-size:9.5px;color:var(--ink-muted);">FLOOR (1–40)</label>
+          <input id="roi-fl" type="number" min="1" max="40" value="40" class="arch-input mono" />
+        </div>
+        <div>
+          <label class="mono" style="font-size:9.5px;color:var(--ink-muted);">DOWN PAYMENT (%)</label>
+          <input id="roi-dp" type="number" min="10" max="50" value="20" class="arch-input mono" />
+        </div>
+        <div>
+          <label class="mono" style="font-size:9.5px;color:var(--ink-muted);">YEARS (INSTALLMENTS)</label>
+          <input id="roi-yrs" type="number" min="3" max="15" value="8" class="arch-input mono" />
+        </div>
+      </div>
+      <div id="roi-summary" class="hairline-card" style="padding:18px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;"></div>
+    </div>
+  </div>
+
+  <div id="modal-config" class="studio-modal-bg">
+    <div class="studio-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div>
+          <div class="mono" style="font-size:9.5px;letter-spacing:0.2em;color:#f1d6ac;">WHITE-LABEL STUDIO ENGINE</div>
+          <h3 class="serif" style="font-size:26px;font-weight:400;">Client Config JSON</h3>
+        </div>
+        <button type="button" class="modal-close hud-btn" data-close="modal-config">Close</button>
+      </div>
+      <p style="font-size:12px;color:var(--ink-muted);margin-bottom:12px;">Customize branding, location, currency, or pricing live for any developer showcase.</p>
+      <textarea id="config-json-area" class="mono" style="width:100%;height:190px;background:#07090E;border:1px solid var(--hairline-strong);color:#7DD3FC;padding:12px;font-size:11.5px;border-radius:3px;outline:none;"></textarea>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button id="btn-apply-config" type="button" class="hud-btn active">Apply Live</button>
+        <button id="btn-copy-config" type="button" class="hud-btn">Copy JSON</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/tour-navigation.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
+
+
+
+

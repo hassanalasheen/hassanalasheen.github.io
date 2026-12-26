@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design View — Walkable 3D Architectural Tours</title><link rel="icon" href="assets/tower-masterpiece.jpg">
+<meta name="description" content="Explore an oceanfront penthouse in 3D. Price a custom, browser-based walkthrough for your apartment, villa or development with Design View.">
+<meta property="og:title" content="Step inside the Oceanfront Penthouse • Design View">
+<meta property="og:description" content="Explore five spaces and build a custom 3D tour for your project.">
+<meta property="og:image" content="https://hassanalasheen.github.io/assets/terrace.jpg">
+<meta name="theme-color" content="#211e19">
+<link rel="modulepreload" href="js/vendor/three/build/three.module.js">
+<link rel="stylesheet" href="css/store.css">
+<script defer src="js/store.js"></script>
+<script type="importmap">
+    {
+      "imports": {
+        "three": "./js/vendor/three/build/three.module.js",
+        "three/addons/": "./js/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+<link href='css/building.css' rel='stylesheet'><script type='module' src='js/building.js'></script><style>.loading-tower #home{height:100svh;background:#302a25 url(assets/tower-masterpiece.jpg) center/cover}</style>
+<script>document.documentElement.classList.add("loading-tower");setTimeout(()=>document.documentElement.classList.remove("loading-tower"),8000)</script></head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="mark" viewBox="0 0 58 40"><path d="M2 3h13a17 17 0 1 1 0 34H2zM12 10v20M21 2l17 35L55 2M40 2l-6 13" fill="none" stroke="currentColor" stroke-width="3.2"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/></symbol>
+</svg>
+<main>
+<div id="home"><section id="building" hidden>
+<div id="webgl"></div>
+<div class="lens" dir="ltr"><button id="closer" aria-label="Zoom in">+</button><button id="farther" aria-label="Zoom out">−</button><button id="resetCamera" aria-label="Reset camera">⟲</button></div>
+<div id="point"></div>
+<div class="building-foot"><span data-ar="اسحب للدوران · مرّر للنزول">Drag to orbit · Scroll to descend</span>
+<div class="floor-controls"><input type="range" min="1" max="40" value="40" id="height" aria-label="Tower floors" dir="ltr">
+<button class="pill light" id="visit"><span data-ar="ادخل الدور">Enter floor</span> <b id="level">40</b> ↗</button></div>
+<a href="#rooms" data-ar="الغرف ↓">Interiors ↓</a></div>
+</section></div><section class="hero" id="rooms">
+<div class="backdrop"><img id="scene" src="assets/reception.jpg" loading="eager" alt="Oceanfront living room"></div>
+<header>
+<a class="logo" href="#home" dir="ltr"><svg><use href="#mark"/></svg>Design View</a>
+<nav id="nav"><a href="#pricing" class="mobile-price" data-ar="الأسعار">Pricing</a><a href="#process" data-ar="خطوات التنفيذ">How it works</a><a href="#faq" data-ar="أسئلة شائعة">FAQ</a></nav>
+<div class="tools"><button id="lang" data-ar="EN">عربي</button><a class="pill glass" href="#pricing"><span data-ar="الأسعار">Pricing</span><svg class="up"><use href="#arrow"/></svg></a><button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false">☰</button></div>
+</header>
+<div class="intro">
+<div class="eyebrow line" data-ar="جولات معمارية ثلاثية الأبعاد">Walkable 3D tours</div>
+<h1><span data-ar="عِش المكان">Walk through</span><br><em data-ar="قبل ما يتبني.">the unbuilt.</em></h1>
+<p data-ar="حوّل مخططك لجولة تفاعلية يقدر عملاؤك يتنقلوا فيها بحرية من المتصفح.">Turn your plans into a space buyers can explore freely, right in their browser.</p>
+<div class="actions"><a class="pill light" id="enter" href="tour.html#/room=reception"><svg><use href="#cube"/></svg><span data-ar="ادخل الجولة">Enter 3D tour</span></a><a class="price-link" href="#pricing"><span data-ar="شوف الأسعار">View pricing</span><svg><use href="#arrow"/></svg></a></div>
+</div>
+<div class="deck">
+<div class="controls" dir="ltr"><button class="circle" id="prev" aria-label="Previous space"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button><button class="circle" id="next" aria-label="Next space"><svg><use href="#arrow"/></svg></button><span id="counter">01</span><div class="track"><i></i></div>05</div>
+<div class="strip"><div class="caption"><span class="eyebrow" data-ar="بنتهاوس على البحر">Oceanfront penthouse</span><strong id="room" aria-live="polite">Living Room</strong></div><div id="thumbs" dir="ltr"></div><button class="circle" id="share" title="Share" aria-label="Share this view"><svg><use href="#send"/></svg></button></div>
+</div>
+</section>
+<section class="wrap" id="process">
+<div class="feature"><div><div class="eyebrow line" data-ar="من المخطط للجولة">How it works</div>
+<h2 data-ar="رابط واحد لكل تفاصيل المشروع.">One link to every room.</h2>
+<p data-ar="يقدر العميل يمشي من الصالة للمطبخ، يفتح الخزائن ويطلع التراس عشان يشوف الإطلالة. جرّب ده في النموذج التفاعلي.">Walk from the living room to the kitchen, open a cabinet, then step outside to check the view. Try it in our interactive penthouse.</p>
+<a class="pill dark" href="tour.html#/room=kitchen"><span data-ar="جرّب المطبخ التفاعلي">Explore the kitchen</span><svg class="up"><use href="#arrow"/></svg></a></div>
+<figure><img loading="lazy" src="assets/corona-kitchen-open.jpg" alt="Oak kitchen overlooking the water"><figcaption data-ar="صورة توضيحية للمطبخ">Kitchen · Render preview</figcaption></figure></div>
+<div class="grid steps">
+<article><b>01</b><h3 data-ar="ابعت المخطط">Send your plans</h3><p data-ar="شارك المساحة والمخططات وصور التشطيبات. هنراجع الملفات ونأكد السعر والمدة قبل البدء.">Share the floor area, plans and finish references. We review your files and confirm the scope, fee and timing.</p></article>
+<article><b>02</b><h3 data-ar="راجع التصميم">Review the space</h3><p data-ar="راجع توزيع الأثاث والخامات والإضاءة معانا قبل اعتماد الجولة.">Walk through a preview with us to review furniture placement, materials and lighting before sign-off.</p></article>
+<article><b>03</b><h3 data-ar="شارك الجولة">Invite buyers in</h3><p data-ar="شارك رابط الجولة مع عملائك في الرسائل والإعلانات وأثناء عروض المبيعات.">Share the tour link in a listing, send it in a DM or open it during a sales meeting.</p></article>
+</div></section>
+<section id="pricing"><div class="wrap">
+<div class="eyebrow line" data-ar="الأسعار بالدولار الأمريكي">Pricing in USD</div>
+<h2 data-ar="اختار نوع مشروعك.">Build your tour.</h2>
+<p data-ar="كل باقة تشمل جولة تفاعلية في المتصفح. اختار نوع المشروع والإضافات عشان تعرف التقدير المبدئي.">Every package includes a walkable browser tour. Choose your property and extras for a starting estimate.</p>
+<div id="plans" class="grid" role="group" aria-label="Project type"></div>
+<a class="tower-link" href="tour.html#/room=exterior" data-ar="شاهد نموذج البرج والمدينة ↗">Explore the city &amp; tower demo ↗</a>
+<div class="estimate"><div><h3 data-ar="إضافات اختيارية">Optional extras</h3><div id="extras"></div></div>
+<aside><div class="eyebrow" data-ar="التكلفة التقديرية">Estimated total</div><output id="total" dir="ltr"></output><div id="duration"></div>
+<button id="request" class="pill light"><span data-ar="جهّز طلبك">Start my project</span><svg class="up"><use href="#arrow"/></svg></button>
+<small data-ar="السعر والموعد النهائي بعد مراجعة المخططات. مفيش دفع دلوقتي.">Final quote and schedule follow plan review. No payment today.</small></aside></div>
+</div></section>
+<section class="wrap feature" id="faq"><div><div class="eyebrow line" data-ar="أسئلة شائعة">FAQ</div><h2 data-ar="قبل ما تبدأ.">Before you start.</h2></div><div id="answers"></div></section>
+</main>
+<footer><a class="logo" href="#home" dir="ltr"><svg><use href="#mark"/></svg>Design View</a><a href="https://www.instagram.com/design.viiew/">Instagram ↗</a><a href="https://www.tiktok.com/@design.viiew">TikTok ↗</a><a href="#home" data-ar="للأعلى ↑">Back to top ↑</a></footer><div class="signature" dir="ltr">DESIGN VIEW</div>
+<dialog id="brief"><form method="dialog"><button class="close" aria-label="Close">×</button></form>
+<h3 data-ar="طلب مشروعك">Your project request</h3><p data-ar="عدّل الرسالة وانسخها، وبعدها افتح حسابنا على إنستجرام والصقها في رسالة وابعتها مع المخطط.">Edit and copy your request. Open our Instagram profile, tap Message, then paste and send it with your plans.</p>
+<textarea aria-label="Project request" rows="6"></textarea><button class="pill dark" id="copy" data-ar="انسخ الطلب">Copy request</button><a class="pill" target="_blank" rel="noopener" href="https://www.instagram.com/design.viiew/">Instagram ↗</a></dialog>
+<div id="notice" role="status"></div>
+</body></html>
+
+
+
+
+
+
+
+
